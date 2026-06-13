@@ -1,48 +1,52 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Manufacturers list</title>
+    <meta charset="UTF-8">
+    <title>Edit Order</title>
+    <style>
+        .container { padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #4CAF50; color: white; }
+        .btn-delete { background: #f44336; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; }
+        .btn-add { background: #4CAF50; color: white; padding: 10px; text-decoration: none; border-radius: 3px; display: inline-block; margin-top: 20px; }
+    </style>
 </head>
 <body>
-<div th:insert="~{menunavy::navy}"></div>
-<h1>Edit order</h1>
+<div th:replace="~{menunavy}"></div>
 
-<div th:object="${order}">
-    <p><span th:text="#{object.order.id}"></span> <input type="text" th:field="*{id}" disabled/></p>
-    <p><span th:text="#{object.order.client}"></span> <input type="text" th:field="*{client.name}" disabled/></p>
-    <p><span th:text="#{object.order.employee}"></span> <input type="text" th:field="*{employee.name}" disabled/></p>
-    <table class="table table-hover">
+<div class="container">
+    <h1>Order #<span th:text="${order.id}"></span></h1>
+
+    <p><strong>Client:</strong> <span th:text="${order.client.user.name}"></span></p>
+    <p><strong>Status:</strong>
+        <span th:if="${order.approved}" style="color:green">✓ Approved</span>
+        <span th:unless="${order.approved}" style="color:orange">⏳ Pending</span>
+    </p>
+
+    <h2>Order Items</h2>
+    <table>
         <thead>
-        <tr class="table-dark">
-            <th th:text="id"></th>
-            <th th:text="Appliance"></th>
-            <th th:text="Number"></th>
-            <th th:text="Price"></th>
-        </tr>
+        <tr><th>Appliance</th><th>Quantity</th><th>Price</th><th>Amount</th><th>Action</th></tr>
         </thead>
         <tbody>
-        <tr th:each="row: ${rows}">
-            <td th:text="${row.id}"/>
-            <td th:text="${row.appliance.name}"/>
-            <td th:text="${row.number}"/>
-            <td th:text="${row.amount}"/>
+        <tr th:each="row : ${order.orderRowSet}">
+            <td th:text="${row.appliance.name}">Appliance</td>
+            <td th:text="${row.number}">Qty</td>
+            <td th:text="${row.appliance.price}">Price</td>
+            <td th:text="${row.amount}">Amount</td>
+            <td>
+                <a th:href="@{/orders/remove-row/{orderId}/{rowId}(orderId=${order.id}, rowId=${row.id})}"
+                   class="btn-delete" onclick="return confirm('Remove this item?')">Remove</a>
+            </td>
         </tr>
         </tbody>
     </table>
-    <div>
-        <a th:href="@{choice-appliance}">Add
-            <i class="fa fa-plus-square-o"></i>
-        </a>
-    </div>
+
+    <a th:href="@{/orders/add-products/{id}(id=${order.id})}" class="btn-add">+ Add Products</a>
+    <a href="/orders">Back to Orders</a>
 </div>
 
-
-<div th:insert="~{footer::footer}"></div>
+<div th:replace="~{footer}"></div>
 </body>
 </html>

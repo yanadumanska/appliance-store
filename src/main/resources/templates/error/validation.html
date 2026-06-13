@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Validation Error</title>
+    <style>
+        .container { padding: 20px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<div th:replace="~{menunavy}"></div>
+<div class="container">
+    <h1 class="error">Validation Error</h1>
+    <p>Please check your input and try again.</p>
+    <a href="javascript:history.back()">Go Back</a>
+</div>
+<div th:replace="~{footer}"></div>
+</body>
+</html>

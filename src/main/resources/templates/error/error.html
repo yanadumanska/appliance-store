@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+    <style>
+        .container { padding: 20px; text-align: center; }
+        .error { color: red; }
+        .btn { background: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{menunavy}"></div>
+<div class="container">
+    <h1 class="error">Something went wrong!</h1>
+    <p th:text="${error}">An unexpected error occurred</p>
+    <a href="/" class="btn">Go Home</a>
+</div>
+<div th:replace="~{footer}"></div>
+</body>
+</html>

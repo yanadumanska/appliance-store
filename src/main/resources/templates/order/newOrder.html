@@ -1,42 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Latest compiled JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <title>Manufacturers list</title>
+    <meta charset="UTF-8">
+    <title>New Order</title>
+    <style>
+        .container { padding: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 100px; }
+        select, input { width: 300px; padding: 5px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+    </style>
 </head>
 <body>
-<div th:insert="~{menunavy::navy}"></div>
-<h1 th:text="#{orders.btn.new}"></h1>
-<form action="#" th:action="@{add-order}" th:object="${order}" method="post">
-    <p><span th:text="#{object.order.id}"></span> <input type="text" th:field="*{id}"/></p>
-    <p>
-        <!--        <p th:if="${#fields.hasErrors('powerType')}" class="text-danger">Invalid power type</p>-->
-        <span th:text="#{object.order.client}"></span>
+<div th:replace="~{menunavy}"></div>
 
-        <select th:field="*{client}">
-            <option th:each="client : ${clients}" th:value="${client.id}" th:text="${client.name}"></option>
-        </select>
-    </p>
-    <p>
-        <!--        <p th:if="${#fields.hasErrors('powerType')}" class="text-danger">Invalid power type</p>-->
-        <span th:text="#{object.order.employee}"></span>
+<div class="container">
+    <h1>Create New Order</h1>
 
-        <select th:field="*{employee}">
-            <option th:each="employee : ${employees}" th:value="${employee.id}" th:text="${employee.name}"></option>
-        </select>
-    </p>
+    <form method="post" th:action="@{/orders/create}">
+        <div class="form-group">
+            <label>Client:</label>
+            <select name="clientId" required>
+                <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.user.name} + ' (' + c.card + ')'"></option>
+            </select>
+        </div>
 
-    <div class="btn-group">
-        <button type="submit" class="btn btn-primary">Create</button>
-        <input type="reset" class="btn btn-secondary" value="Reset"/>
-    </div>
-</form>
+        <button type="submit">Create Order</button>
+        <a href="/orders">Cancel</a>
+    </form>
+</div>
 
-<div th:insert="~{footer::footer}"></div>
+<div th:replace="~{footer}"></div>
 </body>
 </html>
