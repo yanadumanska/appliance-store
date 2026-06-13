@@ -45,7 +45,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
 
         employee.setPassword(passwordEncoder.encode(employee.getPassword()));
-        employee.setRole(User.Role.ROLE_EMPLOYEE);
 
         return employeeRepository.save(employee);
     }

@@ -45,7 +45,6 @@ public class ClientServiceImpl implements ClientService {
         }
 
         client.setPassword(passwordEncoder.encode(client.getPassword()));
-        client.setRole(User.Role.ROLE_CLIENT);
 
         return clientRepository.save(client);
     }
