@@ -22,10 +22,6 @@ public class OrderRow {
 
     private BigDecimal amount;
 
-    @ManyToOne
-    @JoinColumn(name = "order_id")
-    private Orders order;
-
     public OrderRow(Long id, Appliance appliance, Long number, BigDecimal amount) {
         this.id = id;
         this.appliance = appliance;

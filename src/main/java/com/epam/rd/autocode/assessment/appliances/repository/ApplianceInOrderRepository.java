@@ -11,9 +11,11 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface ApplianceInOrderRepository extends JpaRepository<OrderRow, Long> {
-    List<OrderRow> findByOrderId(Long orderId);
 
-    @Query("SELECT SUM(o.amount) FROM OrderRow o WHERE o.order.id = :orderId")
+    @Query(value = "SELECT * FROM order_rows WHERE order_id = :orderId", nativeQuery = true)
+    List<OrderRow> findByOrderId(@Param("orderId") Long orderId);
+
+    @Query("SELECT SUM(row.amount) FROM Orders o JOIN o.orderRowSet row WHERE o.id = :orderId")
     BigDecimal getTotalAmountForOrder(@Param("orderId") Long orderId);
 
     @Query("SELECT o FROM OrderRow o WHERE o.appliance.id = :applianceId")
@@ -21,6 +23,6 @@ public interface ApplianceInOrderRepository extends JpaRepository<OrderRow, Long
 
     @Modifying
     @Transactional
-    @Query("DELETE FROM OrderRow o WHERE o.order.id = :orderId")
+    @Query(value = "DELETE FROM order_rows WHERE order_id = :orderId", nativeQuery = true)
     void deleteByOrderId(@Param("orderId") Long orderId);
 }

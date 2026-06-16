@@ -23,7 +23,8 @@ public class Orders {
     @JoinColumn(name = "employee_id")
     private Employee employee;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
     private Set<OrderRow> orderRowSet = new HashSet<>();
 
     private Boolean approved = false;

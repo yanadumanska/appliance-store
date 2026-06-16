@@ -1,18 +1,20 @@
-INSERT INTO users (id, name, email, password, role) VALUES
-(5, 'Mercury', 'mercury@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(6, 'Venus', 'venus@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(7, 'Earth', 'earth@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(8, 'Mars', 'iamgod@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(9, 'Jupiter', 'jupiter@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(10, 'Saturn', 'saturn@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(11, 'Uranus', 'uranus@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT'),
-(12, 'Neptune', 'neptune@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', 'ROLE_CLIENT');
+INSERT INTO users (name, email, password) VALUES
+('Mercury', 'mercury@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Venus', 'venus@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Earth', 'earth@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Mars', 'iamgod@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Jupiter', 'jupiter@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Saturn', 'saturn@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Uranus', 'uranus@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Neptune', 'neptune@gmail.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG'),
+('Administrator', 'admin', '$2a$10$7Z8Z/MvK8I6m6bKB8jG7MebepmG3H2V7BvR9yJg01K9B1pZ2iXm7G');
 
-INSERT INTO clients (id, card) VALUES (5, '5326-1111');
-INSERT INTO clients (id, card) VALUES (6, '5326-2222');
-INSERT INTO clients (id, card) VALUES (7, '5326-3333');
-INSERT INTO clients (id, card) VALUES (8, '5326-4444');
-INSERT INTO clients (id, card) VALUES (9, '5326-5555');
-INSERT INTO clients (id, card) VALUES (10, '5326-6666');
-INSERT INTO clients (id, card) VALUES (11, '5326-7777');
-INSERT INTO clients (id, card) VALUES (12, '5326-8888');
+INSERT INTO clients (id, card) VALUES
+((SELECT id FROM users WHERE email = 'mercury@gmail.com'), '5326-1111'),
+((SELECT id FROM users WHERE email = 'venus@gmail.com'), '5326-2222'),
+((SELECT id FROM users WHERE email = 'earth@gmail.com'), '5326-3333'),
+((SELECT id FROM users WHERE email = 'iamgod@gmail.com'), '5326-4444'),
+((SELECT id FROM users WHERE email = 'jupiter@gmail.com'), '5326-5555'),
+((SELECT id FROM users WHERE email = 'saturn@gmail.com'), '5326-6666'),
+((SELECT id FROM users WHERE email = 'uranus@gmail.com'), '5326-7777'),
+((SELECT id FROM users WHERE email = 'neptune@gmail.com'), '5326-8888');
