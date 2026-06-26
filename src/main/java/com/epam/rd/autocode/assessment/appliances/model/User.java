@@ -10,22 +10,29 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private String name;
 
     @Column(unique = true, nullable = false)
     private String email;
 
     @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
     private String password;
 
-    public User(Long id, String name, String email, String password) {
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    public User(Long id, String email, String name, String password, Role role) {
         this.id = id;
-        this.name = name;
         this.email = email;
+        this.name = name;
         this.password = password;
+        this.role = role;
     }
 }

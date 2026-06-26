@@ -2,34 +2,30 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Appliances</title>
-    <style>
-        .container { padding: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background-color: #4CAF50; color: white; }
-        .btn { padding: 5px 10px; margin: 2px; text-decoration: none; border-radius: 3px; }
-        .btn-add { background: #4CAF50; color: white; }
-        .btn-edit { background: #2196F3; color: white; }
-        .btn-delete { background: #f44336; color: white; }
-        .success { color: green; }
-        .error { color: red; }
-    </style>
+    <title th:text="#{title.appliances}">Appliances</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1>Appliances</h1>
+    <h1 th:text="#{header.appliances}">Appliances</h1>
 
-    <div th:if="${success}" class="success" th:text="${success}"></div>
-    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="#{success.created}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-    <a href="/appliances/new" class="btn btn-add">+ Add New Appliance</a>
+    <a href="/appliances/new" class="btn btn-success" th:text="#{button.add}">+ Add</a>
 
     <table>
         <thead>
-        <tr><th>ID</th><th>Name</th><th>Category</th><th>Model</th><th>Price</th><th>Actions</th></tr>
+        <tr>
+            <th th:text="#{table.id}">ID</th>
+            <th th:text="#{table.name}">Name</th>
+            <th th:text="#{table.category}">Category</th>
+            <th th:text="#{table.model}">Model</th>
+            <th th:text="#{table.price}">Price</th>
+            <th th:text="#{table.actions}">Actions</th>
+        </tr>
         </thead>
         <tbody>
         <tr th:each="item : ${appliances}">
@@ -39,8 +35,8 @@
             <td th:text="${item.model}">Model</td>
             <td th:text="${item.price}">0</td>
             <td>
-                <a th:href="@{/appliances/edit/{id}(id=${item.id})}" class="btn btn-edit">Edit</a>
-                <a th:href="@{/appliances/delete/{id}(id=${item.id})}" class="btn btn-delete" onclick="return confirm('Delete this appliance?')">Delete</a>
+                <a th:href="@{/appliances/edit/{id}(id=${item.id})}" class="btn btn-primary btn-sm" th:text="#{button.edit}">Edit</a>
+                <a th:href="@{/appliances/delete/{id}(id=${item.id})}" class="btn btn-danger btn-sm" onclick="return confirm(#{message.delete.confirm})" th:text="#{button.delete}">Delete</a>
             </td>
         </tr>
         </tbody>

@@ -1,23 +1,213 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Employee Form</title>
+    <title th:text="${employee.id} ? #{employees.edit.title} : #{employees.new.title}">Employee Form</title>
     <style>
-        .container { padding: 20px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: inline-block; width: 100px; }
-        input { width: 300px; padding: 5px; }
-        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 30px;
+            border-left: 5px solid #3498db;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-size: 0.95rem;
+        }
+        .required:after {
+            content: " *";
+            color: #e74c3c;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background: #fafbfc;
+        }
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+        input[readonly] {
+            background: #f1f3f5;
+            color: #7f8c8d;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(46,204,113,0.3);
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .field-error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        .help-text {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+        .info-box {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px dashed #ddd;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        .info-box .icon {
+            font-size: 1.2rem;
+        }
+        @media (max-width: 480px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn-group .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1 th:text="${employee.id} ? 'Edit Employee' : 'New Employee'">Employee Form</h1>
+    <div class="card">
+        <h1 th:text="${employee.id} ? #{employees.edit.title} : #{employees.new.title}">
+            Employee Form
+        </h1>
 
-    mvn clean
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="${employee.id} ? '/employees/edit/' + ${employee.id} : '/employees/create'"
+              th:object="${employee}" method="post">
+
+            <!-- ID (тільки для читання) -->
+            <div class="form-group" th:if="${employee.id != null}">
+                <label th:text="#{employees.table.id}">ID</label>
+                <input type="text" th:field="*{id}" readonly="readonly"/>
+            </div>
+
+            <!-- Ім'я -->
+            <div class="form-group">
+                <label class="required" th:text="#{employees.table.name}">Name</label>
+                <input type="text" th:field="*{name}" required
+                       th:placeholder="#{employees.name.placeholder}"/>
+                <div class="field-error" th:errors="*{name}">Name error</div>
+            </div>
+
+            <!-- Email (тільки для читання при редагуванні) -->
+            <div class="form-group" th:if="${employee.id != null}">
+                <label th:text="#{employees.table.email}">Email</label>
+                <input type="email" th:field="*{email}" readonly="readonly"/>
+                <div class="help-text">🔒 <span th:text="#{employees.email.readonly}">Email cannot be changed</span></div>
+            </div>
+            <div class="form-group" th:if="${employee.id == null}">
+                <label class="required" th:text="#{employees.table.email}">Email</label>
+                <input type="email" th:field="*{email}" required
+                       th:placeholder="#{employees.email.placeholder}"/>
+                <div class="field-error" th:errors="*{email}">Email error</div>
+            </div>
+
+            <!-- Відділ -->
+            <div class="form-group">
+                <label class="required" th:text="#{employees.table.department}">Department</label>
+                <input type="text" th:field="*{department}" required
+                       th:placeholder="#{employees.department.placeholder}"/>
+                <div class="field-error" th:errors="*{department}">Department error</div>
+            </div>
+
+            <!-- Пароль (тільки при створенні) -->
+            <div class="form-group" th:if="${employee.id == null}">
+                <label class="required" th:text="#{employees.password}">Password</label>
+                <input type="password" th:field="*{password}" required
+                       th:placeholder="#{employees.password.placeholder}"/>
+                <div class="field-error" th:errors="*{password}">Password error</div>
+            </div>
+            <div class="form-group" th:if="${employee.id != null}">
+                <div class="info-box">
+                    <span class="icon">🔒</span>
+                    <span th:text="#{employees.password.not.change}">Password cannot be changed here</span>
+                </div>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary" th:text="#{employees.save}">💾 Save</button>
+                <a href="/employees" class="btn btn-secondary" th:text="#{employees.cancel}">↩️ Cancel</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 <div th:replace="~{footer}"></div>

@@ -7,12 +7,14 @@ import com.epam.rd.autocode.assessment.appliances.model.PowerType;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.ManufacturerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/appliances")
@@ -20,6 +22,7 @@ import java.math.BigDecimal;
 public class ApplianceController {
     private final ApplianceService applianceService;
     private final ManufacturerService manufacturerService;
+    private final MessageSource messageSource;
 
     @GetMapping
     public String listAppliances(Model model) {
@@ -138,12 +141,22 @@ public class ApplianceController {
     }
 
     @GetMapping("/delete/{id}")
-    public String deleteAppliance(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String deleteAppliance(@PathVariable Long id,
+                                  RedirectAttributes redirectAttributes,
+                                  Locale locale) {
         try {
             applianceService.delete(id);
-            redirectAttributes.addFlashAttribute("success", "Appliance deleted successfully!");
+            String successMsg = messageSource.getMessage("appliance.delete.success", null, locale);
+            redirectAttributes.addFlashAttribute("success", successMsg);
+
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            String errorMsg = messageSource.getMessage("appliance.delete.error.integrity", null, locale);
+            redirectAttributes.addFlashAttribute("error", errorMsg);
+
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to delete: " + e.getMessage());
+            Object[] args = {e.getMessage()};
+            String errorMsg = messageSource.getMessage("appliance.delete.error.general", args, locale);
+            redirectAttributes.addFlashAttribute("error", errorMsg);
         }
         return "redirect:/appliances";
     }

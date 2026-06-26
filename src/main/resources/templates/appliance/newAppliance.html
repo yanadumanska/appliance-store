@@ -2,79 +2,74 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Appliance Form</title>
-    <style>
-        .container { padding: 20px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: inline-block; width: 120px; }
-        input, select, textarea { width: 300px; padding: 5px; }
-        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
-        .cancel { background: #666; text-decoration: none; padding: 10px 20px; color: white; display: inline-block; }
-    </style>
+    <title th:text="#{title.appliance.new}">New Appliance</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1 th:text="${appliance.id} ? 'Edit Appliance' : 'New Appliance'">Appliance Form</h1>
+    <h1 th:text="${appliance.id} ? #{title.appliance.edit} : #{title.appliance.new}">Appliance Form</h1>
 
     <form th:action="${appliance.id} ? '/appliances/edit/' + ${appliance.id} : '/appliances/create'" method="post">
-
         <input type="hidden" name="id" th:value="${appliance.id}" />
 
         <div class="form-group">
-            <label>Name:</label>
+            <label th:text="#{form.name}">Name:</label>
             <input type="text" name="name" th:value="${appliance.name}" required/>
         </div>
 
         <div class="form-group">
-            <label>Category:</label>
+            <label th:text="#{form.category}">Category:</label>
             <select name="category" required>
                 <option th:each="cat : ${categories}" th:value="${cat}" th:selected="${cat.name() == appliance.category?.name()}">[[${cat}]]</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label>Model:</label>
+            <label th:text="#{form.model}">Model:</label>
             <input type="text" name="model" th:value="${appliance.model}"/>
         </div>
 
         <div class="form-group">
-            <label>Manufacturer:</label>
+            <label th:text="#{form.manufacturer}">Manufacturer:</label>
             <select name="manufacturerId" required>
                 <option th:each="m : ${manufacturers}" th:value="${m.id}" th:selected="${m.id == appliance.manufacturer?.id}">[[${m.name}]]</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label>Power Type:</label>
+            <label th:text="#{form.powerType}">Power Type:</label>
             <select name="powerType">
                 <option th:each="pt : ${powerTypes}" th:value="${pt}" th:selected="${pt.name() == appliance.powerType?.name()}">[[${pt}]]</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label>Price:</label>
-            <input type="number" step="0.01" name="price" th:value="${appliance.price}" required/>
+            <label th:text="#{form.price}">Price:</label>
+            <input type="number" step="0.01" name="price" th:value="${appliance.price}"
+                   min="0.01" required/>
         </div>
 
         <div class="form-group">
-            <label>Power (W):</label>
-            <input type="number" name="power" th:value="${appliance.power}"/>
+            <label th:text="#{form.power}">Power (W):</label>
+            <input type="number" name="power" th:value="${appliance.power}" min="0"/>
         </div>
 
         <div class="form-group">
-            <label>Characteristic:</label>
+            <label th:text="#{form.characteristic}">Characteristic:</label>
             <textarea name="characteristic" rows="3" th:text="${appliance.characteristic}"></textarea>
         </div>
 
         <div class="form-group">
-            <label>Description:</label>
+            <label th:text="#{form.description}">Description:</label>
             <textarea name="description" rows="5" th:text="${appliance.description}"></textarea>
         </div>
 
-        <button type="submit">Save</button>
-        <a href="/appliances" class="cancel">Cancel</a>
+        <div class="form-actions">
+            <button type="submit" th:text="#{button.save}">Save</button>
+            <a href="/appliances" class="cancel" th:text="#{button.cancel}">Cancel</a>
+        </div>
     </form>
 </div>
 

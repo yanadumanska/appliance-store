@@ -3,45 +3,651 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Appliance Store</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title th:text="#{appliance.store}">Appliance Store</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .welcome-text {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        /* ===== СТИЛІ ДЛЯ ПОШУКУ ТА ФІЛЬТРІВ ===== */
+        .search-filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .search-filter-section form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .search-filter-section .form-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter-section input[type="text"],
+        .search-filter-section input[type="number"],
+        .search-filter-section select {
+            padding: 10px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            color: #2c3e50;
+        }
+
+        .search-filter-section input[type="text"]:focus,
+        .search-filter-section input[type="number"]:focus,
+        .search-filter-section select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            background: white;
+        }
+
+        .search-filter-section input[type="text"] {
+            min-width: 220px;
+        }
+
+        .search-filter-section input[type="number"] {
+            width: 110px;
+        }
+
+        .search-filter-section select {
+            min-width: 150px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237f8c8d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .search-filter-section .btn-search {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .search-filter-section .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.4);
+        }
+
+        .search-filter-section .btn-search:active {
+            transform: translateY(0);
+        }
+
+        .search-filter-section .btn-clear {
+            padding: 10px 20px;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-filter-section .btn-clear:hover {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 2px solid #f1f3f5;
+            flex-wrap: wrap;
+        }
+
+        .sort-controls select {
+            padding: 8px 32px 8px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fafbfc;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237f8c8d' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            transition: all 0.3s ease;
+        }
+
+        .sort-controls select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .sort-controls span {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* ===== КАРТКИ ===== */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        .catalog-card { border-left-color: #3498db; }
+
+        .card h2 {
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        /* ===== ТОВАРИ ===== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .product-item h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .product-meta {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin: 3px 0;
+        }
+
+        .product-power {
+            font-size: 0.85rem;
+            color: #34495e;
+            margin: 5px 0;
+            font-weight: 500;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            margin: 3px 0;
+        }
+
+        .product-item .price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        .product-item .btn-add {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .product-item .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .product-item .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        .product-item .btn-add:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .no-products {
+            text-align: center;
+            padding: 40px 0;
+            font-size: 1.2rem;
+            color: #7f8c8d;
+        }
+
+        .no-products p {
+            font-size: 0.9rem;
+            color: #95a5a6;
+            margin-top: 10px;
+        }
+
+        /* ===== ПАГІНАЦІЯ ===== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        .pagination .info {
+            width: 100%;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .pagination a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            min-width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #2c3e50;
+            background: white;
+            border: 2px solid #e9ecef;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .pagination a:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .pagination a.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .pagination .disabled {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            min-width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            color: #bdc3c7;
+            border: 2px solid #e9ecef;
+            font-size: 0.95rem;
+            cursor: not-allowed;
+        }
+
+        /* ===== АДАПТИВНІСТЬ ===== */
+        @media (max-width: 768px) {
+            .search-filter-section form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-filter-section .form-group {
+                flex-wrap: wrap;
+            }
+
+            .search-filter-section input[type="text"] {
+                min-width: 100%;
+            }
+
+            .search-filter-section input[type="number"] {
+                flex: 1;
+                min-width: 80px;
+            }
+
+            .search-filter-section select {
+                min-width: 100%;
+            }
+
+            .sort-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sort-controls select {
+                width: 100%;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+
+            .pagination a {
+                min-width: 34px;
+                height: 34px;
+                padding: 4px 10px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 12px;
+            }
+
+            .search-filter-section {
+                padding: 16px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-item .btn-add {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1>Welcome to Appliance Store</h1>
+    <h1 th:text="#{welcome.title}">Ласкаво просимо до магазину побутової техніки</h1>
 
-    <div sec:authorize="isAuthenticated()">
-        <p>Hello, <span sec:authentication="name"></span>!</p>
+    <div sec:authorize="isAuthenticated()" class="welcome-text">
+        <span th:text="#{welcome.greeting}">Привіт</span>,
+        <strong><span th:text="${#authentication != null ? #authentication.name : #welcome.guest}">Користувач</span></strong>
     </div>
 
-    <div sec:authorize="hasRole('ADMIN')">
-        <div class="card">
-            <h2>Admin Section</h2>
-            <a href="/clients" class="btn">Manage Clients</a>
-            <a href="/employees" class="btn">Manage Employees</a>
+    <!-- Пошук та фільтри -->
+    <div class="search-filter-section">
+        <form th:action="@{/}" method="get">
+            <div class="form-group">
+                <input type="text" name="search" th:placeholder="#{search.placeholder}"
+                       th:value="${search}">
+            </div>
+
+            <div class="form-group">
+                <select name="category">
+                    <option value="" th:text="#{search.all.categories}">Всі категорії</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${category == cat}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <input type="number" name="minPrice" th:placeholder="#{search.price.from}"
+                       th:value="${minPrice}" step="0.01" min="0">
+                <span style="color: #7f8c8d; font-weight: 500;">—</span>
+                <input type="number" name="maxPrice" th:placeholder="#{search.price.to}"
+                       th:value="${maxPrice}" step="0.01" min="0">
+            </div>
+
+            <div class="form-group">
+                <input type="hidden" name="page" value="0">
+                <input type="hidden" name="size" th:value="${pageSize}">
+                <input type="hidden" name="sortBy" th:value="${sortBy}">
+                <input type="hidden" name="sortDir" th:value="${sortDir}">
+
+                <button type="submit" class="btn-search" th:text="#{search.button}"> Пошук</button>
+                <a href="/" class="btn-clear" th:text="#{search.clear}">✕ Очистити</a>
+            </div>
+        </form>
+
+        <div class="sort-controls">
+            <span th:text="#{sort.label}"> Сортувати:</span>
+            <select onchange="window.location.href=this.value">
+                <option th:each="option : ${sortOptions}"
+                        th:value="${option.url}"
+                        th:text="${option.label}"
+                        th:selected="${option.selected}"></option>
+            </select>
         </div>
     </div>
 
-    <div sec:hasAnyRole('ADMIN','EMPLOYEE')>
-    <div class="card">
-        <h2>Staff Section</h2>
-        <a href="/appliances" class="btn">Manage Appliances</a>
-        <a href="/manufacturers" class="btn">Manage Manufacturers</a>
-        <a href="/orders/pending" class="btn">Pending Orders</a>
+    <!-- Каталог товарів -->
+    <div sec:authorize="hasAnyRole('ADMIN','EMPLOYEE','CLIENT')" class="card catalog-card">
+        <h2> <span th:text="#{catalog.title}">Каталог товарів</span>
+            <span style="font-size: 0.9rem; color: #7f8c8d; font-weight: normal;">
+                (<span th:text="#{catalog.found}">знайдено</span>: <span th:text="${totalItems != null ? totalItems : 0}">0</span>)
+            </span>
+        </h2>
+
+        <div th:if="${products != null and !products.isEmpty()}">
+            <div class="products-grid">
+                <div class="product-item" th:each="product : ${products}">
+                    <h3 th:text="${product.name}">Назва товару</h3>
+                    <p class="product-meta" th:text="#{catalog.model} + ': ' + ${product.model}">Модель</p>
+                    <p class="product-meta" th:text="#{catalog.category} + ': ' + ${product.category}">Категорія</p>
+                    <p class="product-power">
+                        <span th:text="${product.power} + ' ' + #{catalog.watt}">600 Вт</span>
+                        <span th:if="${product.powerType != null}" th:text="' | ' + ${product.powerType}"> | ACCUMULATOR</span>
+                    </p>
+                    <p class="product-desc" th:text="${product.characteristic}">Характеристика</p>
+                    <p class="product-desc" th:text="${product.description}">Опис</p>
+                    <p class="price" th:text="${product.price} + ' ' + #{catalog.currency}">1.01 грн</p>
+
+                    <button class="btn-add"
+                            th:onclick="'addToCart(' + ${product.id} + ', this, \'' + #{catalog.add} + '\', \'' + #{catalog.adding} + '\')'"
+                            sec:authorize="hasAnyRole('ADMIN','EMPLOYEE','CLIENT')"
+                            th:text="#{catalog.add}">
+                        🛒 Додати в кошик
+                    </button>
+
+                    <div sec:authorize="hasAnyRole('ADMIN','EMPLOYEE')" style="margin-top: 10px; display: flex; gap: 8px; justify-content: center;">
+                        <a th:href="@{/appliances/edit/{id}(id=${product.id})}"
+                           class="btn" style="background: #f39c12; padding: 5px 12px; font-size: 0.8rem; color: white; text-decoration: none; border-radius: 4px;"
+                           th:text="#{catalog.edit}">
+                            ✏️ Редагувати
+                        </a>
+                        <a th:href="@{/appliances/delete/{id}(id=${product.id})}"
+                           class="btn" style="background: #e74c3c; padding: 5px 12px; font-size: 0.8rem; color: white; text-decoration: none; border-radius: 4px;"
+                           th:text="#{catalog.delete}"
+                           onclick="return confirm(/*[[#{catalog.delete.confirm}]]*/ 'Are you sure?');">
+                            🗑️ Видалити
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пагінація -->
+            <div class="pagination" th:if="${totalPages != null and totalPages > 1}">
+                <span class="info" th:text="#{pagination.info(${products.size()}, ${totalItems})}">
+                    Показано 0 з 0 товарів
+                </span>
+
+                <a th:if="${currentPage > 0}"
+                   th:href="@{/(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                   th:text="#{pagination.prev}">
+                    ◀
+                </a>
+                <span th:unless="${currentPage > 0}" class="disabled" th:text="#{pagination.prev}">◀</span>
+
+                <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                   th:href="@{/(page=${i}, size=${pageSize}, search=${search}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                   th:class="${i == currentPage} ? 'active' : ''"
+                   th:text="${i + 1}"></a>
+
+                <a th:if="${currentPage < totalPages - 1}"
+                   th:href="@{/(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, minPrice=${minPrice}, maxPrice=${maxPrice}, sortBy=${sortBy}, sortDir=${sortDir})}"
+                   th:text="#{pagination.next}">
+                    ▶
+                </a>
+                <span th:unless="${currentPage < totalPages - 1}" class="disabled" th:text="#{pagination.next}">▶</span>
+            </div>
+        </div>
+
+        <div th:if="${products == null or products.isEmpty()}" class="no-products">
+            📦 <span th:text="#{catalog.no.products}">Товарів не знайдено</span>
+            <p th:text="#{catalog.no.products.hint}">Спробуйте змінити параметри пошуку.</p>
+        </div>
     </div>
 </div>
 
-<div sec:hasAnyRole('ADMIN','EMPLOYEE','CLIENT')>
-<div class="card">
-    <h2>Orders Section</h2>
-    <a href="/orders" class="btn">My Orders</a>
-    <a href="/orders/new" class="btn">Create Order</a>
-</div>
-</div>
-</div>
-
 <div th:replace="~{footer}"></div>
+
+<script>
+    function addToCart(productId, button, addText, addingText) {
+        const originalText = addText || 'Add to Cart';
+        const loadingText = addingText || 'Adding...';
+
+        button.innerHTML = '⏳ ' + loadingText;
+        button.disabled = true;
+
+        fetch('/cart/add/' + productId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('✅ ' + (/*[[#{toast.success}]]*/ 'Success'),
+                         (/*[[#{toast.added}]]*/ 'Product added to cart!'), 'success');
+                updateCartBadge(data.count);
+            } else {
+                showToast('❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                         data.message || (/*[[#{toast.add.error}]]*/ 'Error adding to cart'), 'error');
+            }
+        })
+        .catch(error => {
+            showToast('❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                     (/*[[#{toast.add.error}]]*/ 'Error adding to cart'), 'error');
+        })
+        .finally(() => {
+            button.innerHTML = '🛒 ' + originalText;
+            button.disabled = false;
+        });
+    }
+
+    function showToast(title, message, type) {
+        const container = document.getElementById('toastContainer');
+        if (!container) {
+            const newContainer = document.createElement('div');
+            newContainer.id = 'toastContainer';
+            newContainer.style.cssText = 'position: fixed; top: 80px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;';
+            document.body.appendChild(newContainer);
+        }
+
+        const toastContainer = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const isSuccess = type === 'success';
+        toast.style.cssText = `
+            background: white;
+            border-radius: 8px;
+            padding: 16px 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            min-width: 280px;
+            max-width: 400px;
+            transform: translateX(120%);
+            transition: transform 0.4s ease-in-out;
+            border-left: 4px solid ${isSuccess ? '#2ecc71' : '#e74c3c'};
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        `;
+        toast.innerHTML = `
+            <span style="font-size: 1.5rem;">${isSuccess ? '✅' : '❌'}</span>
+            <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 0.95rem; color: #2c3e50;">${title}</div>
+                <div style="font-size: 0.85rem; color: #7f8c8d;">${message}</div>
+            </div>
+            <button onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #95a5a6;">✕</button>
+        `;
+        toastContainer.appendChild(toast);
+
+        setTimeout(() => toast.style.transform = 'translateX(0)', 50);
+        setTimeout(() => {
+            toast.style.transform = 'translateX(120%)';
+            setTimeout(() => toast.remove(), 400);
+        }, 4000);
+    }
+
+    function updateCartBadge(count) {
+        const badge = document.querySelector('a[href="/cart"] span');
+        if (badge) {
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'inline';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    }
+</script>
 </body>
 </html>

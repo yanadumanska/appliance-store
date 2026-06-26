@@ -2,34 +2,51 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Manufacturers</title>
+    <title th:text="#{title.manufacturers}">Manufacturers</title>
+    <link rel="stylesheet" href="/css/style.css">
     <style>
-        .container { padding: 20px; }
+        .container { padding: 20px; max-width: 800px; margin: 0 auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
         th { background-color: #4CAF50; color: white; }
-        .btn { padding: 5px 10px; margin: 2px; text-decoration: none; border-radius: 3px; }
-        .btn-add { background: #4CAF50; color: white; }
+        .btn { padding: 8px 15px; margin: 2px; text-decoration: none; border-radius: 4px; display: inline-block; font-size: 0.9rem; }
+        .btn-add { background: #4CAF50; color: white; margin-bottom: 20px; }
         .btn-edit { background: #2196F3; color: white; }
         .btn-delete { background: #f44336; color: white; }
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; }
     </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1>Manufacturers</h1>
-    <a href="/manufacturers/new" class="btn btn-add">+ Add Manufacturer</a>
+    <h1 th:text="#{header.manufacturers}">Manufacturers</h1>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <a href="/manufacturers/new" class="btn btn-add" th:text="#{btn.add.manufacturer}">+ Add</a>
 
     <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Actions</th></tr></thead>
+        <thead>
+        <tr>
+            <th th:text="#{table.id}">ID</th>
+            <th th:text="#{table.name}">Name</th>
+            <th th:text="#{table.actions}">Actions</th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="item : ${manufacturers}">
             <td th:text="${item.id}">1</td>
             <td th:text="${item.name}">Name</td>
             <td>
-                <a th:href="@{/manufacturers/edit/{id}(id=${item.id})}" class="btn btn-edit">Edit</a>
-                <a th:href="@{/manufacturers/delete/{id}(id=${item.id})}" class="btn btn-delete" onclick="return confirm('Delete?')">Delete</a>
+                <a th:href="@{/manufacturers/edit/{id}(id=${item.id})}" class="btn btn-edit" th:text="#{btn.edit}">Edit</a>
+                <a th:href="@{/manufacturers/delete/{id}(id=${item.id})}"
+                   class="btn btn-delete"
+                   th:onclick="'return confirm(\'' + #{msg.delete.confirm} + '\')'"
+                   th:text="#{btn.delete}">Delete</a>
             </td>
         </tr>
         </tbody>

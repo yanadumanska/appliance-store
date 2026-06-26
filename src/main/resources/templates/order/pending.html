@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{title.order.pending}">Pending Orders</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div th:replace="~{menunavy}"></div>
+
+<div class="container">
+    <h1 th:text="#{header.pending.orders}">Pending Orders</h1>
+
+    <div th:if="${orders == null or orders.empty}">
+        <p th:text="#{message.no.pending.orders}">No pending orders.</p>
+    </div>
+
+    <table th:if="${orders != null and not orders.empty}">
+        <thead>
+        <tr>
+            <th th:text="#{table.id}">ID</th>
+            <th th:text="#{table.client}">Client</th>
+            <th th:text="#{table.status}">Status</th>
+            <th th:text="#{table.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.id}">1</td>
+            <td th:text="${order.client.name}">Client</td>
+            <td class="status-pending" th:text="#{order.status.pending}">⏳ Pending</td>
+            <td>
+                <a th:href="@{/orders/view/{id}(id=${order.id})}" class="btn btn-primary btn-sm" th:text="#{button.view}">View</a>
+                <form method="post" th:action="@{/orders/{id}/approve(id=${order.id})}" style="display:inline;">
+                    <button type="submit" class="btn btn-success btn-sm" th:text="#{button.approve}">Approve</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/orders" class="btn btn-primary" th:text="#{button.back}">Back</a>
+</div>
+
+<div th:replace="~{footer}"></div>
+</body>
+</html>

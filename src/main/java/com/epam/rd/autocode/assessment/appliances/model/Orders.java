@@ -3,6 +3,8 @@ package com.epam.rd.autocode.assessment.appliances.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -35,5 +37,17 @@ public class Orders {
         this.employee = employee;
         this.orderRowSet = orderRowSet;
         this.approved = approved;
+    }
+    public boolean isApproved() {
+        return approved != null && approved;
+    }
+
+    public Orders(Long id) {
+        this.id = id;
+    }
+    public BigDecimal getTotalAmount() {
+        return orderRowSet.stream()
+                .map(OrderRow::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

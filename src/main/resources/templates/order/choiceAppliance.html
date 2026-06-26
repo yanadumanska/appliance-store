@@ -14,32 +14,39 @@
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
-
 <div class="container">
-    <h1>Add Products to Order #<span th:text="${orderId}"></span></h1>
+    <h1 th:text="#{order.add.title(${orderId})}">Add Products to Order #...</h1>
 
-    <h2>Available Appliances</h2>
+    <h2 th:text="#{order.add.available}">Available Appliances</h2>
     <table>
         <thead>
-        <tr><th>Name</th><th>Model</th><th>Price</th><th>Quantity</th><th>Action</th></tr>
+        <tr>
+            <th th:text="#{order.add.name}">Name</th>
+            <th th:text="#{order.add.model}">Model</th>
+            <th th:text="#{order.add.price}">Price</th>
+            <th th:text="#{order.add.quantity}">Quantity</th>
+            <th th:text="#{order.add.action}">Action</th>
+        </tr>
         </thead>
         <tbody>
-        <form th:each="item : ${appliances}" th:action="@{/orders/add-row/{id}(id=${orderId})}" method="post" style="display:inline">
-            <tr>
-                <td th:text="${item.name}">Name</td>
-                <td th:text="${item.model}">Model</td>
-                <td th:text="${item.price}">Price</td>
-                <td>
+        <tr th:each="item : ${appliances}">
+            <td th:text="${item.name}">Name</td>
+            <td th:text="${item.model}">Model</td>
+            <td th:text="${item.price}">Price</td>
+            <td>
+                <form th:action="@{/orders/add-row/{id}(id=${orderId})}" method="post">
                     <input type="hidden" name="applianceId" th:value="${item.id}"/>
                     <input type="number" name="quantity" value="1" min="1" max="99"/>
-                </td>
-                <td><button type="submit" class="btn">Add</button></td>
-            </tr>
-        </form>
+            </td>
+            <td>
+                <button type="submit" class="btn" th:text="#{order.add.button}">Add</button>
+                </form>
+            </td>
+        </tr>
         </tbody>
     </table>
 
-    <a th:href="@{/orders/view/{id}(id=${orderId})}">Back to Order</a>
+    <a th:href="@{/orders/view/{id}(id=${orderId})}" th:text="#{order.add.back}">Back to Order</a>
 </div>
 
 <div th:replace="~{footer}"></div>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>403 - Access Denied</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .error-container {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .error-code {
+            font-size: 120px;
+            font-weight: bold;
+            color: #f39c12;
+            margin: 0;
+            line-height: 1;
+        }
+        .error-title {
+            font-size: 32px;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        .error-message {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        .error-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 30px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{menunavy}"></div>
+
+<div class="error-container">
+    <h1 class="error-code">403</h1>
+    <h2 class="error-title" th:text="#{error.403.title}">Access Denied</h2>
+    <p class="error-message" th:text="#{error.403.message}">You do not have permission to view this page.</p>
+    <div class="error-actions">
+        <a href="/" class="btn btn-primary" th:text="#{nav.home}">🏠 Go Home</a>
+        <a href="javascript:history.back()" class="btn btn-secondary" style="background:#95a5a6;color:white;padding:12px 30px;border-radius:5px;text-decoration:none;">🔙 Go Back</a>
+    </div>
+</div>
+
+<div th:replace="~{footer}"></div>
+</body>
+</html>

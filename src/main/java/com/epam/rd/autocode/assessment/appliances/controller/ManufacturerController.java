@@ -3,10 +3,13 @@ package com.epam.rd.autocode.assessment.appliances.controller;
 import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
 import com.epam.rd.autocode.assessment.appliances.service.ManufacturerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/manufacturers")
@@ -14,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ManufacturerController {
 
     private final ManufacturerService manufacturerService;
+    private final MessageSource messageSource;
 
     @GetMapping
     public String listManufacturers(Model model) {
@@ -63,12 +67,22 @@ public class ManufacturerController {
     }
 
     @GetMapping("/delete/{id}")
-    public String deleteManufacturer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String deleteManufacturer(@PathVariable Long id,
+                                     RedirectAttributes redirectAttributes,
+                                     Locale locale) {
         try {
             manufacturerService.delete(id);
-            redirectAttributes.addFlashAttribute("success", "Manufacturer deleted successfully!");
+            String successMsg = messageSource.getMessage("manufacturer.delete.success", null, locale);
+            redirectAttributes.addFlashAttribute("success", successMsg);
+
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            String errorMsg = messageSource.getMessage("manufacturer.delete.error.integrity", null, locale);
+            redirectAttributes.addFlashAttribute("error", errorMsg);
+
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Failed to delete manufacturer: " + e.getMessage());
+            Object[] args = {e.getMessage()};
+            String errorMsg = messageSource.getMessage("manufacturer.delete.error.general", args, locale);
+            redirectAttributes.addFlashAttribute("error", errorMsg);
         }
         return "redirect:/manufacturers";
     }

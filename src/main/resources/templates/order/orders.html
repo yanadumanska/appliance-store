@@ -2,38 +2,60 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Orders</title>
+    <title th:text="#{title.orders}">Orders</title>
+    <link rel="stylesheet" href="/css/style.css">
     <style>
-        .container { padding: 20px; }
+        .container { padding: 20px; max-width: 1200px; margin: 0 auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
         th { background-color: #4CAF50; color: white; }
-        .approved { color: green; font-weight: bold; }
-        .pending { color: orange; font-weight: bold; }
-        .btn { padding: 5px 10px; background: #2196F3; color: white; text-decoration: none; border-radius: 3px; }
-        .btn-approve { background: #4CAF50; }
+        .btn-success { background: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 3px; display: inline-block; margin-bottom: 20px; }
+        .btn-success:hover { background: #45a049; }
+        .btn-primary { background: #3498db; color: white; padding: 5px 10px; text-decoration: none; border-radius: 3px; }
+        .btn-primary:hover { background: #2980b9; }
+        .status-approved { color: green; font-weight: bold; }
+        .status-pending { color: orange; font-weight: bold; }
     </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1>My Orders</h1>
+    <h1 th:text="#{header.my.orders}">My Orders</h1>
 
-    <table>
+    <a href="/orders/create" class="btn-success" th:text="#{btn.create.order}">+ Create Order</a>
+
+    <div th:if="${orders == null or orders.empty}">
+        <p th:text="#{msg.no.orders}">No orders found</p>
+    </div>
+
+    <table th:if="${orders != null and not orders.empty}">
         <thead>
-        <tr><th>ID</th><th>Date</th><th>Client</th><th>Status</th><th>Actions</th></tr>
+        <tr>
+            <th th:text="#{table.id}">ID</th>
+            <th th:text="#{table.items}">Items</th>
+            <th th:text="#{table.total}">Total</th>
+            <th th:text="#{table.status}">Status</th>
+            <th th:text="#{table.actions}">Actions</th>
+        </tr>
         </thead>
         <tbody>
         <tr th:each="item : ${orders}">
             <td th:text="${item.id}">1</td>
-            <td th:text="${item.client.user.name}">Client</td>
+
             <td>
-                <span th:if="${item.approved}" class="approved">✓ Approved</span>
-                <span th:unless="${item.approved}" class="pending">⏳ Pending</span>
+                <span th:each="row, iter : ${item.orderRowSet}"
+                      th:text="${row.appliance.name} + (!${iter.last} ? ', ' : '')"></span>
+            </td>
+
+            <td th:text="${item.totalAmount} + ' ' + #{cart.currency}">0.00</td>
+
+            <td>
+                <span th:if="${item.approved}" class="status-approved" th:text="#{order.approved}">Approved</span>
+                <span th:unless="${item.approved}" class="status-pending" th:text="#{order.pending}">Pending</span>
             </td>
             <td>
-                <a th:href="@{/orders/view/{id}(id=${item.id})}" class="btn">View</a>
+                <a th:href="@{/orders/view/{id}(id=${item.id})}" class="btn-primary" th:text="#{order.view}">View</a>
             </td>
         </tr>
         </tbody>

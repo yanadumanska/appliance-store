@@ -1,33 +1,297 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>New Order</title>
+    <title th:text="#{order.create.title}">Створення замовлення</title>
     <style>
-        .container { padding: 20px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: inline-block; width: 100px; }
-        select, input { width: 300px; padding: 5px; }
-        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 30px;
+            border-left: 5px solid #2ecc71;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 2rem;
+        }
+        .client-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+        .client-info .label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+        .client-info .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .client-info .value .email {
+            color: #7f8c8d;
+            font-weight: normal;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #27ae60;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #219a52;
+        }
+        .info-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border: 1px dashed #ddd;
+        }
+        .debug-info {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ffc107;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        .debug-info.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .debug-info.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .cart-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border: 1px solid #e9ecef;
+        }
+        .cart-summary .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-summary .cart-item:last-child {
+            border-bottom: none;
+        }
+        .cart-summary .total {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+            text-align: right;
+        }
+        .empty-cart-msg {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 10px 0;
+        }
+        @media (max-width: 480px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn-group .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
 
 <div class="container">
-    <h1>Create New Order</h1>
+    <div class="card">
+        <h1 th:text="#{order.create.title}">📋 Створення замовлення</h1>
 
-    <form method="post" th:action="@{/orders/create}">
-        <div class="form-group">
-            <label>Client:</label>
-            <select name="clientId" required>
-                <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.user.name} + ' (' + c.card + ')'"></option>
-            </select>
+        <!-- Повідомлення -->
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${info}" class="alert alert-info" th:text="${info}"></div>
+
+        <!-- Debug інформація -->
+        <div th:if="${client != null}" class="debug-info success">
+            ✅ <span th:text="#{order.client.found}">Клієнта знайдено</span>:
+            <strong th:text="${client.name}"></strong>
+            (<span th:text="${client.email}"></span>)
+        </div>
+        <div th:if="${client == null}" class="debug-info error">
+            ❌ <span th:text="#{order.client.not.found}">Клієнта НЕ знайдено!</span>
+            <span th:text="#{order.client.check.db}">Перевірте базу даних.</span>
         </div>
 
-        <button type="submit">Create Order</button>
-        <a href="/orders">Cancel</a>
-    </form>
+        <!-- Інформація про клієнта -->
+        <div th:if="${client != null}" class="client-info">
+            <div class="label">👤 <span th:text="#{order.client}">Замовник</span></div>
+            <div class="value">
+                <span th:text="${client.name}">Ім'я</span>
+                <span class="email">(<span th:text="${client.email}">email</span>)</span>
+            </div>
+            <div style="font-size: 0.9rem; color: #7f8c8d; margin-top: 4px;">
+                💳 <span th:text="#{order.card}">Карта</span>:
+                <span th:text="${client.card}">5326-1111</span>
+            </div>
+        </div>
+
+        <!-- Кошик -->
+        <div th:if="${hasCartItems and cartItems != null and !cartItems.isEmpty()}" class="cart-summary">
+            <h4 style="margin: 0 0 10px 0; color: #2c3e50;" th:text="#{order.cart.items}">🛒 Товари в кошику</h4>
+            <div class="cart-item" th:each="item : ${cartItems}">
+                <span th:text="${item.productName}">Товар</span>
+                <span th:text="${item.quantity} + ' × ' + ${item.price} + ' ' + #{cart.currency}">2 × 500 грн</span>
+            </div>
+            <div class="total">
+                <span th:text="#{cart.total}">Загалом:</span>
+                <span th:text="${#aggregates.sum(cartItems.![price * quantity])} + ' ' + #{cart.currency}">0 грн</span>
+            </div>
+        </div>
+        <div th:if="${!hasCartItems or cartItems == null or cartItems.isEmpty()}" class="empty-cart-msg">
+            🛒 <span th:text="#{order.cart.empty}">Кошик порожній. Додайте товари перед створенням замовлення.</span>
+        </div>
+
+        <form th:action="@{/orders/create}" method="post" th:if="${client != null}">
+            <!-- Адреса доставки -->
+            <div class="form-group">
+                <label for="address">📍 <span th:text="#{order.delivery.address}">Адреса доставки</span></label>
+                <input type="text" id="address" name="address"
+                       th:placeholder="#{order.delivery.address.placeholder}">
+            </div>
+
+            <!-- Спосіб оплати -->
+            <div class="form-group">
+                <label for="paymentMethod">💳 <span th:text="#{order.payment.method}">Спосіб оплати</span></label>
+                <select id="paymentMethod" name="paymentMethod">
+                    <option value="" th:text="#{order.payment.select}">Оберіть спосіб оплати</option>
+                    <option value="CARD" th:text="#{order.payment.card}">Карткою</option>
+                    <option value="CASH" th:text="#{order.payment.cash}">Готівкою при отриманні</option>
+                    <option value="ONLINE" th:text="#{order.payment.online}">Онлайн оплата</option>
+                </select>
+            </div>
+
+            <div class="info-text">
+                ℹ️ <span th:text="#{order.create.info}">Після створення замовлення ви зможете додати товари</span>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary" th:text="#{order.create.button}">✅ Створити замовлення</button>
+                <a href="/" class="btn btn-secondary" th:text="#{order.back}">↩️ Назад</a>
+            </div>
+        </form>
+
+        <div th:if="${client == null}" style="text-align: center; padding: 20px 0;">
+            <p style="color: #e74c3c; font-size: 1.1rem;">⚠️ <span th:text="#{order.client.not.found}">Клієнта не знайдено</span></p>
+            <p style="color: #7f8c8d;" th:text="#{order.client.register.hint}">Будь ласка, зареєструйтесь або увійдіть в систему.</p>
+            <a href="/login" class="btn btn-primary" style="margin-top: 10px;" th:text="#{order.login}">🔑 Увійти</a>
+        </div>
+    </div>
 </div>
 
 <div th:replace="~{footer}"></div>

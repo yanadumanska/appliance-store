@@ -15,13 +15,15 @@ public class ApplianceDTO {
     private String category;
 
     @NotNull(message = "{validation.appliance.price}")
-    @DecimalMin(value = "0.0", inclusive = false, message = "{validation.appliance.price.min}")
+    @DecimalMin(value = "0.01", inclusive = false, message = "{validation.appliance.price.min}")
     private BigDecimal price;
+
+    @Min(value = 0, message = "{validation.power.min}")
+    private Integer power;
 
     private String model;
     private Long manufacturerId;
     private String powerType;
     private String characteristic;
     private String description;
-    private Integer power;
 }

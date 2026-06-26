@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{cart.title}">Мій кошик</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 24px;
+            margin-bottom: 25px;
+            border-left: 5px solid #9b59b6;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        .cart-item .item-info {
+            flex: 1;
+        }
+        .cart-item .item-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+        .cart-item .item-info .price-detail {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        .cart-item .item-info .total-price {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .cart-item .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cart-item .item-actions button {
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .cart-item .item-actions .btn-minus {
+            background: #f39c12;
+            color: white;
+        }
+        .cart-item .item-actions .btn-minus:hover {
+            background: #d35400;
+        }
+        .cart-item .item-actions .btn-plus {
+            background: #2ecc71;
+            color: white;
+        }
+        .cart-item .item-actions .btn-plus:hover {
+            background: #27ae60;
+        }
+        .cart-item .item-actions .btn-remove {
+            background: #e74c3c;
+            color: white;
+        }
+        .cart-item .item-actions .btn-remove:hover {
+            background: #c0392b;
+        }
+        .cart-item .item-actions .quantity {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #ecf0f1;
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 40px 0;
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        .empty-cart a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .empty-cart a:hover {
+            text-decoration: underline;
+        }
+        .btn-checkout {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .btn-checkout:hover {
+            background: #219a52;
+        }
+        .btn-back {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        .btn-back:hover {
+            background: #2980b9;
+        }
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            min-width: 280px;
+            max-width: 400px;
+            transform: translateX(120%);
+            transition: transform 0.4s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        .toast-success {
+            border-left: 4px solid #2ecc71;
+        }
+        .toast-error {
+            border-left: 4px solid #e74c3c;
+        }
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+        .toast-content {
+            flex: 1;
+        }
+        .toast-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2c3e50;
+        }
+        .toast-message {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #95a5a6;
+            padding: 0;
+        }
+        @media (max-width: 768px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .cart-item .item-actions {
+                justify-content: center;
+            }
+            .actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .actions a {
+                width: 100%;
+                text-align: center;
+            }
+            .toast {
+                min-width: 200px;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{menunavy}"></div>
+
+<div class="container">
+    <h1 th:text="#{cart.title}">🛒 Мій кошик</h1>
+
+    <div class="card">
+        <!-- Якщо є товари -->
+        <div th:if="${cartItems != null and !cartItems.isEmpty()}">
+            <div class="cart-item" th:each="item : ${cartItems}">
+                <div class="item-info">
+                    <h4 th:text="${item.productName}">Назва товару</h4>
+                    <div class="price-detail">
+                        <span th:text="${item.price} + ' ' + #{cart.currency} + ' × ' + ${item.quantity} + ' ' + #{cart.pcs}">5000 грн × 2 шт.</span>
+                    </div>
+                    <div class="total-price">
+                        <span th:text="#{cart.total.for.item}">Всього:</span>
+                        <span th:text="${item.price * item.quantity} + ' ' + #{cart.currency}">10000 грн</span>
+                    </div>
+                </div>
+                <div class="item-actions">
+
+                    <input type="number"
+                           class="quantity-input"
+                           th:value="${item.quantity}"
+                           min="1"
+                           th:onchange="'manualUpdate(' + ${item.productId} + ', this.value)'"
+                           style="width: 50px; text-align: center; border: 1px solid #ccc; border-radius: 4px; padding: 5px;">
+
+                    <button class="btn-remove"
+                            th:onclick="'removeFromCart(' + ${item.productId} + ', \'' + #{cart.remove.confirm} + '\')'">🗑️</button>
+                </div>
+            </div>
+
+            <div class="cart-total">
+                <span th:text="#{cart.total}">Загалом:</span>
+                <span th:text="${cartTotal} + ' ' + #{cart.currency}">0 грн</span>
+            </div>
+
+            <div class="actions">
+                <a href="/" class="btn-back" th:text="#{cart.continue.shopping}">← Продовжити покупки</a>
+                <a href="/orders/create" class="btn-checkout" th:text="#{cart.checkout}">📋 Оформити замовлення</a>
+            </div>
+        </div>
+
+        <!-- Якщо кошик порожній -->
+        <div class="empty-cart" th:if="${cartItems == null or cartItems.isEmpty()}">
+            🛒 <span th:text="#{cart.empty}">Кошик порожній</span>
+            <p style="font-size: 0.9rem; color: #95a5a6; margin-top: 10px;">
+                <a href="/" th:text="#{cart.browse.products}">Переглянути товари</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{footer}"></div>
+
+<script>
+    function updateQuantity(productId, delta) {
+        const cartItems = document.querySelectorAll('.cart-item');
+        let targetItem = null;
+        cartItems.forEach(item => {
+            const button = item.querySelector(`[onclick*="updateQuantity(${productId}"]`);
+            if (button) targetItem = item;
+        });
+
+        if (!targetItem) {
+            location.reload();
+            return;
+        }
+
+        const quantitySpan = targetItem.querySelector('.quantity');
+        if (!quantitySpan) return;
+
+        let quantity = parseInt(quantitySpan.textContent) + delta;
+        if (quantity < 1) quantity = 1;
+
+        fetch('/cart/update/' + productId + '?quantity=' + quantity, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showToast(
+                    '❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                    data.message || (/*[[#{cart.update.error}]]*/ 'Error updating cart'),
+                    'error'
+                );
+            }
+        })
+        .catch(error => {
+            showToast(
+                '❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                (/*[[#{cart.update.error}]]*/ 'Error updating cart'),
+                'error'
+            );
+        });
+    }
+
+    function removeFromCart(productId, confirmMessage) {
+        const msg = confirmMessage || 'Видалити товар з кошика?';
+        if (!confirm(msg)) return;
+
+        fetch('/cart/remove/' + productId, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(
+                    '✅ ' + (/*[[#{toast.success}]]*/ 'Success'),
+                    (/*[[#{cart.remove.success}]]*/ 'Item removed from cart'),
+                    'success'
+                );
+                setTimeout(() => location.reload(), 500);
+            } else {
+                showToast(
+                    '❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                    data.message || (/*[[#{cart.remove.error}]]*/ 'Error removing item'),
+                    'error'
+                );
+            }
+        })
+        .catch(error => {
+            showToast(
+                '❌ ' + (/*[[#{toast.error}]]*/ 'Error'),
+                (/*[[#{cart.remove.error}]]*/ 'Error removing item'),
+                'error'
+            );
+        });
+    }
+
+    function showToast(title, message, type) {
+        let container = document.querySelector('.toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        const isSuccess = type === 'success';
+        toast.className = `toast ${isSuccess ? 'toast-success' : 'toast-error'}`;
+        toast.innerHTML = `
+            <span class="toast-icon">${isSuccess ? '✅' : '❌'}</span>
+            <div class="toast-content">
+                <div class="toast-title">${title}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+        `;
+        container.appendChild(toast);
+
+        setTimeout(() => toast.classList.add('show'), 50);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 400);
+        }, 4000);
+    }
+    function manualUpdate(productId, newQuantity) {
+    let quantity = parseInt(newQuantity);
+    if (isNaN(quantity) || quantity < 1) {
+        alert("Будь ласка, введіть коректну кількість.");
+        location.reload();
+        return;
+    }
+
+    fetch('/cart/update/' + productId + '?quantity=' + quantity, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            showToast('❌ Помилка', data.message || 'Не вдалося оновити кількість', 'error');
+        }
+    })
+    .catch(error => {
+        showToast('❌ Помилка', 'Сталася помилка з' + (/*[[#{cart.update.error}]]*/ 'язком'), 'error');
+    });
+}
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 @Slf4j
@@ -23,10 +24,16 @@ public class GlobalExceptionHandler {
         return "error/validation";
     }
 
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public void handleNoResourceFound(NoResourceFoundException e) throws NoResourceFoundException {
+        throw e;
+    }
+
     @ExceptionHandler(Exception.class)
     public String handleGenericException(Exception ex, Model model) {
         log.error("Unexpected error: ", ex);
-        model.addAttribute("error", "An unexpected error occurred");
+        model.addAttribute("error", ex.getMessage());
         return "error/error";
     }
 }

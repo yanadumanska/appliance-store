@@ -3,19 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <title>Error</title>
+    <link rel="stylesheet" href="/css/style.css">
     <style>
-        .container { padding: 20px; text-align: center; }
-        .error { color: red; }
-        .btn { background: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+        .error-container {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .error-code {
+            font-size: 72px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 0;
+        }
+        .error-title {
+            font-size: 28px;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        .error-message {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 30px;
+            border-radius: 5px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
     </style>
 </head>
 <body>
 <div th:replace="~{menunavy}"></div>
-<div class="container">
-    <h1 class="error">Something went wrong!</h1>
-    <p th:text="${error}">An unexpected error occurred</p>
-    <a href="/" class="btn">Go Home</a>
+
+<div class="error-container">
+    <h1 class="error-code">⚠️</h1>
+    <h2 class="error-title" th:text="#{error.general}">Something went wrong!</h2>
+    <p class="error-message" th:text="${error != null ? error : 'Спробуйте повернутися на головну сторінку.'}">
+        An unexpected error occurred
+    </p>
+    <a href="/" class="btn" th:text="#{nav.home}">🏠 Go Home</a>
 </div>
+
 <div th:replace="~{footer}"></div>
 </body>
 </html>
